@@ -21,7 +21,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-go
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v2.8.0
       - name: Init Hermit
         run: |
           ./bin/hermit env --raw >> $GITHUB_ENV
@@ -45,7 +45,7 @@ jobs:
     needs: [ integration ]
     if: always() && (needs.integration.result == 'failure' || needs.integration.result == 'error')
     steps:
-      - uses: 8398a7/action-slack@v3
+      - uses: 8398a7/action-slack@v3.19.0
         with:
           status: ${{ needs.integration.result }}
           fields: workflow
