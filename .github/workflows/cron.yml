@@ -21,7 +21,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-go
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v2.8.0
       - name: Init Hermit
         run: |
           ./bin/hermit env --raw >> $GITHUB_ENV
@@ -45,10 +45,12 @@ jobs:
     needs: [ integration ]
     if: always() && (needs.integration.result == 'failure' || needs.integration.result == 'error')
     steps:
-      - uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ needs.integration.result }}
-          fields: workflow
+      - name: Notify Slack
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_ACTIONS_WEBHOOK_URL }}
+          RESULT: ${{ needs.integration.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS -X POST -H 'Content-Type: application/json' \
+            --data "{\"text\":\"${GITHUB_WORKFLOW}: integration ${RESULT} ${RUN_URL}\"}" \
+            "$SLACK_WEBHOOK_URL"
